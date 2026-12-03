@@ -6,25 +6,44 @@
 <title>Get ChordSight</title>
 <meta property="og:title" content="Get ChordSight">
 <meta property="og:description" content="Learn guitar chords by watching realistic 3D hands play them.">
-<meta property="og:image" content="https://pallabez.github.io/chordsight-site/img/icon.png">
+<meta property="og:image" content="https://chordsight.app/img/icon.png">
 <link rel="icon" href="../img/icon.png">
 <link rel="stylesheet" href="../style.css">
 <script>
+// One link for every source: get/?c=<source> (e.g. ?c=fm-ig, ?c=yt-anime07) sends iPhones to the App Store with
+// that source as the campaign token, so App Store Connect can tell which channel or video brought the install.
+// The source is lowercase letters, digits and dashes, at most 40 characters (Apple's limit); anything else is dropped.
+// PT: App Store Connect provider token. Apple only counts a campaign link that has pt as well as ct. It is the
+// developer account's, so it is the same one the Ear Trainer and Ear Game links carry (team 562ZB22FHS).
 (function () {
+  var APP = "https://apps.apple.com/app/id6831934798";
+  var PT = "128743974";
+  var c = (new URLSearchParams(location.search).get("c") || "").toLowerCase();
+  if (!/^[a-z0-9-]{1,40}$/.test(c)) c = "";
+  var q = [];
+  if (c && PT) q.push("pt=" + PT);
+  if (c) q.push("ct=" + c, "mt=8");
+  var store = APP + (q.length ? "?" + q.join("&") : "");
+  document.documentElement.setAttribute("data-store", store);
+
   var ua = navigator.userAgent || "";
   var ios = /iPhone|iPad|iPod/.test(ua) ||
     (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPadOS asks for the desktop site
-  var target = ios ? "https://apps.apple.com/app/id6831934798"
+  var target = ios ? store
     : /Android/i.test(ua) ? "../android.html"
     : "../index.html";
-  location.replace(target);
+  if (!/[?&]stay=1/.test(location.search)) location.replace(target);  // ?stay=1: show this page (testing)
+  addEventListener("DOMContentLoaded", function () {
+    var a = document.getElementById("store");
+    if (a) a.href = store;
+  });
 })();
 </script>
 </head>
 <body>
 <main>
   <h1>Get ChordSight</h1>
-  <p><a href="https://apps.apple.com/app/id6831934798">iPhone and iPad: App Store</a></p>
+  <p><a id="store" href="https://apps.apple.com/app/id6831934798">iPhone and iPad: App Store</a></p>
   <p><a href="../android.html">Android: coming soon</a></p>
 </main>
 </body>
